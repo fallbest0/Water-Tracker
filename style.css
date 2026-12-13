@@ -53,7 +53,6 @@ h2 { font-size: 15px; font-weight: 600; }
 .banner-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .banner-text strong { font-size: 14px; font-weight: 600; }
 .banner-text span { font-size: 12px; color: #C9D8EA; }
-.banner-log { height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: #FFFFFF; color: #0B2545; font-size: 13px; font-weight: 600; }
 .banner-x { width: 32px; height: 36px; border: 0; background: transparent; color: #C9D8EA; display: flex; align-items: center; justify-content: center; padding: 0; }
 
 .ring-wrap { position: relative; display: flex; justify-content: center; padding-top: 20px; }
@@ -68,7 +67,24 @@ h2 { font-size: 15px; font-weight: 600; }
   height: 52px; border-radius: 16px; border: 0; background: var(--blue); color: #FFFFFF;
   font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;
 }
-#add-btn { margin-top: 16px; }
+.quick { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.link-btn { border: 0; background: transparent; color: var(--accent-ink); font-size: 14px; font-weight: 600; min-height: 32px; padding: 0 4px; }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.slot {
+  position: relative; height: 84px; border-radius: 18px; border: 0; background: var(--blue); color: #FFFFFF;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 8px;
+  touch-action: manipulation; transition: transform 120ms, background 200ms;
+}
+.slot:active { transform: scale(0.96); }
+.slot .s-amt { font-size: 20px; font-weight: 700; }
+.slot .s-title { font-size: 12px; opacity: 0.9; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot.empty { background: transparent; border: 2px dashed var(--field); color: var(--muted); }
+.slot.empty .s-amt { font-size: 14px; font-weight: 600; }
+.slot.editing:not(.empty) { background: var(--surface); color: var(--ink); border: 2px solid var(--blue); }
+.slot .s-edit { position: absolute; top: 8px; right: 8px; }
+.slot.added { background: #148A5B; }
+.sheet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.secondary { height: 52px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 16px; font-weight: 600; }
 
 .card { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
 .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }

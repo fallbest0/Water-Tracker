@@ -1,13 +1,13 @@
 # Water-Tracker
 
-**Version α1 (alpha 1)**
+**Version α1.0.1**
 
 A simple, mobile-first water tracking web app. It is plain HTML, CSS and JavaScript with no build step, so it runs directly on GitHub Pages.
 
 ## Features
 
 - **Today:** a progress ring against your daily goal, in fluid ounces.
-- **Add a drink:** log any drink with a title and an amount in fl oz.
+- **Quick add:** three quick-action slots, each with a title and an amount in fl oz. Tap a slot once to log that drink. Tap **Edit** to change or clear a slot; tap an empty slot to set it up.
 - **Remove a drink:** press the × twice (double-click or double-tap) to remove a log entry.
 - **Daily goal:** tap "Goal" to set it (16–200 oz).
 - **Reminder:** while the page is open, a banner reminds you to drink if it's been 60 minutes since your last drink and you're under your goal.

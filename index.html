@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A1626">
-<title>Water Tracker α1</title>
+<title>Water Tracker</title>
 <script>
   // Apply the saved theme before first paint (dark is the default).
   try { document.documentElement.dataset.theme = localStorage.getItem('wt-theme') || 'dark'; } catch (e) {}
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<span class="ver" aria-label="Version α1">α1</span>
+<span class="ver" aria-label="Version α1.0.1">α1.0.1</span>
 <div class="app">
   <!-- TODAY -->
   <main id="view-today" class="view" aria-labelledby="today-title">
@@ -36,7 +36,6 @@
         <strong>Time for some water</strong>
         <span id="reminder-text"></span>
       </div>
-      <button type="button" class="banner-log" id="reminder-log">Log</button>
       <button type="button" class="banner-x" id="reminder-dismiss" aria-label="Dismiss reminder">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
@@ -55,10 +54,13 @@
     </div>
     <p class="message" id="message"></p>
 
-    <button type="button" class="primary" id="add-btn">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-      Add a drink
-    </button>
+    <section class="quick" aria-labelledby="quick-title">
+      <div class="card-head">
+        <h2 id="quick-title">Quick add</h2>
+        <button type="button" class="link-btn" id="quick-edit" aria-pressed="false">Edit</button>
+      </div>
+      <div class="slots" id="slots"></div>
+    </section>
 
     <section class="card log" aria-labelledby="log-title">
       <div class="card-head">
@@ -118,7 +120,7 @@
   <div class="scrim" id="drink-sheet" hidden>
     <form class="sheet" id="drink-form" aria-labelledby="drink-title" novalidate>
       <div class="sheet-head">
-        <h2 id="drink-title">Add a drink</h2>
+        <h2 id="drink-title">Quick action</h2>
         <button type="button" class="close" data-close aria-label="Close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -130,7 +132,10 @@
         <input type="number" id="drink-amount" inputmode="decimal" min="0.5" max="128" step="0.5" placeholder="8">
       </label>
       <p class="error" id="drink-error" role="alert" hidden>Enter an amount between 0.5 and 128 oz.</p>
-      <button type="submit" class="primary">Save drink</button>
+      <div class="sheet-actions">
+        <button type="button" class="secondary" id="slot-clear">Clear slot</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
     </form>
   </div>
 

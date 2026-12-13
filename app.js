@@ -1,8 +1,7 @@
-// Water Tracker α1 — all data stays in this browser (localStorage).
+// Water Tracker α1.0.1 — all data stays in this browser (localStorage).
 (function () {
   'use strict';
 
-  var VERSION = 'α1';
   var STORE_KEY = 'wt-data';
   var THEME_KEY = 'wt-theme';
   var REMIND_AFTER_MIN = 60;
@@ -11,12 +10,18 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // ---------- storage ----------
+  function defaultSlots() {
+    return [{ title: 'Glass', amount: 8 }, { title: 'Mug', amount: 12 }, { title: 'Bottle', amount: 16.9 }];
+  }
   function load() {
     try {
       var d = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (d && Array.isArray(d.entries)) return { goal: d.goal || 85, entries: d.entries, dismissedAt: d.dismissedAt || 0 };
+      if (d && Array.isArray(d.entries)) {
+        return { goal: d.goal || 85, entries: d.entries, dismissedAt: d.dismissedAt || 0,
+          slots: Array.isArray(d.slots) && d.slots.length === 3 ? d.slots : defaultSlots() };
+      }
     } catch (e) {}
-    return { goal: 85, entries: [], dismissedAt: 0 };
+    return { goal: 85, entries: [], dismissedAt: 0, slots: defaultSlots() };
   }
   function save() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -58,7 +63,7 @@
     $('view-history').hidden = view !== 'history';
     $(view === 'today' ? 'tab-today' : 'tab-history').setAttribute('aria-current', 'page');
     $(view === 'today' ? 'tab-history' : 'tab-today').removeAttribute('aria-current');
-    document.title = (view === 'today' ? 'Today' : 'History') + ' · Water Tracker ' + VERSION;
+    document.title = 'Water Tracker';
     render();
   }
   window.addEventListener('hashchange', route);
@@ -92,6 +97,8 @@
       var agoText = ago >= 60 ? Math.floor(ago / 60) + ' h ' + (ago % 60) + ' min' : ago + ' min';
       $('reminder-text').textContent = entries.length ? 'Last drink ' + agoText + ' ago.' : 'No drinks logged yet today.';
     }
+
+    renderSlots();
 
     // log
     var list = $('log-list');
@@ -206,24 +213,76 @@
     ['drink-sheet', 'goal-sheet'].forEach(function (id) { if (!$(id).hidden) closeSheet(id); });
   });
 
-  // add a drink
-  function openDrink() {
-    $('drink-name').value = ''; $('drink-amount').value = ''; $('drink-error').hidden = true;
+  // quick-action slots: tap once to log; Edit (or an empty slot) opens setup
+  var editing = false;
+  var editingSlot = -1;
+  var flash = {};
+  var PENCIL = '<svg class="s-edit" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  function renderSlots() {
+    var wrap = $('slots');
+    wrap.textContent = '';
+    state.slots.forEach(function (slot, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.i = i;
+      var amt = document.createElement('span'); amt.className = 's-amt';
+      var t = document.createElement('span'); t.className = 's-title';
+      if (!slot) {
+        b.className = 'slot empty';
+        amt.textContent = '+ Set up';
+        t.textContent = 'Slot ' + (i + 1);
+        b.setAttribute('aria-label', 'Set up quick action ' + (i + 1));
+      } else {
+        b.className = 'slot' + (editing ? ' editing' : '') + (flash[i] ? ' added' : '');
+        amt.textContent = flash[i] ? 'Added' : '+' + slot.amount + ' oz';
+        t.textContent = slot.title;
+        b.setAttribute('aria-label', editing ? 'Edit ' + slot.title : 'Log ' + slot.title + ', ' + slot.amount + ' oz');
+        if (editing) b.insertAdjacentHTML('beforeend', PENCIL);
+      }
+      b.prepend(amt, t);
+      wrap.appendChild(b);
+    });
+    $('quick-edit').textContent = editing ? 'Done' : 'Edit';
+    $('quick-edit').setAttribute('aria-pressed', String(editing));
+  }
+  $('quick-edit').addEventListener('click', function () { editing = !editing; renderSlots(); });
+  $('slots').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.slot');
+    if (!b) return;
+    var i = Number(b.dataset.i);
+    var slot = state.slots[i];
+    if (!slot || editing) { openSlot(i); return; }
+    state.entries.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      at: Date.now(), title: slot.title, amount: slot.amount
+    });
+    save();
+    flash[i] = true;
+    render();
+    setTimeout(function () { flash[i] = false; renderSlots(); }, 900);
+  });
+  function openSlot(i) {
+    editingSlot = i;
+    var slot = state.slots[i];
+    $('drink-title').textContent = 'Quick action ' + (i + 1);
+    $('drink-name').value = slot ? slot.title : '';
+    $('drink-amount').value = slot ? slot.amount : '';
+    $('drink-error').hidden = true;
+    $('slot-clear').hidden = !slot;
     openSheet('drink-sheet', 'drink-name');
   }
-  $('add-btn').addEventListener('click', openDrink);
-  $('reminder-log').addEventListener('click', openDrink);
   $('drink-amount').addEventListener('input', function () { $('drink-error').hidden = true; });
+  $('slot-clear').addEventListener('click', function () {
+    state.slots[editingSlot] = null;
+    save();
+    closeSheet('drink-sheet');
+    render();
+  });
   $('drink-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var amt = parseFloat($('drink-amount').value);
     if (!(amt >= 0.5 && amt <= 128)) { $('drink-error').hidden = false; $('drink-amount').focus(); return; }
-    state.entries.push({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      at: Date.now(),
-      title: $('drink-name').value.trim() || 'Water',
-      amount: round1(amt)
-    });
+    state.slots[editingSlot] = { title: $('drink-name').value.trim() || 'Water', amount: round1(amt) };
     save();
     closeSheet('drink-sheet');
     render();
