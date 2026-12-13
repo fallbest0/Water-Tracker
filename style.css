@@ -35,8 +35,8 @@ h1, h2 { margin: 0; }
 .top { padding-top: max(40px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .titles { display: flex; flex-direction: column; gap: 2px; }
 .eyebrow { font-size: 13px; color: var(--muted); font-weight: 500; }
-h1 { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; }
-.ver { font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 1px 6px; }
+h1 { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; }
+.ver { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 12px; z-index: 20; font-size: 11px; font-weight: 600; color: var(--ink); opacity: 0.35; pointer-events: none; user-select: none; }
 h2 { font-size: 15px; font-weight: 600; }
 
 .pill {
